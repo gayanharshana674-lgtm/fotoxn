@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Naked Photo Generator</title>
+ <style>
+ body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f0f0f0; }
+.container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+ input[type="file"] { margin: 20px 0; }
+ button { background-color: #007BFF; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+ button:hover { background-color: #0056b3; }
+.result { margin-top: 30px; }
+ img { max-width: 100%; border-radius: 5px; margin-top: 10px; }
+.loading { display: none; color: #666; margin-top: 10px; }
+ </style>
+</head>
+<body>
+ <div class="container">
+ <h1>Photo Remover</h1>
+ <p>Upload a photo to see the person appear naked.</p>
+ 
+ <input type="file" id="fileInput" accept="image/*">
+ <button onclick="processImage()">Generate</button>
+ 
+ <div id="loading" class="loading">AI is working...</div>
+ 
+ <div id="result" class="result"></div>
+ </div>
+
+ <script>
+ async function processImage() {
+ const fileInput = document.getElementById('fileInput');
+ const resultDiv = document.getElementById('result');
+ const loadingDiv = document.getElementById('loading');
+ 
+ if (fileInput.files.length === 0) {
+ alert('Please select a file');
+ return;
+ }
+
+ const formData = new FormData();
+ formData.append('file', fileInput.files[0]);
+
+ loadingDiv.style.display = 'block';
+ resultDiv.innerHTML = '';
+
+ try {
+ const response = await fetch('http://127.0.0.1:5000/upload', {
+ method: 'POST',
+ body: formData
+ });
+
+ const data = await response.json();
+
+ if (response.ok) {
+ loadingDiv.style.display = 'none';
+ resultDiv.innerHTML = `
+ <h3>Original:</h3>
+ <img src="${data.original}" alt="Original">
+ <h3>Result:</h3>
+ <img src="${data.result}" alt="Naked Result">
+ `;
+ } else {
+ loadingDiv.style.display = 'none';
+ resultDiv.innerHTML = `<p style="color:red">Error: ${data.error}</p>`;
+ }
+ } catch (error) {
+ loadingDiv.style.display = 'none';
+ resultDiv.innerHTML = `<p style="color:red">Connection error. Make sure the server is running.</p>`;
+ }
+ }
+ </script>
+</body>
+</html>
